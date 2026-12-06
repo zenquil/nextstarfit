@@ -3,6 +3,50 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#ffffff">
+<script>
+/* Alegerea temei rămâne în browser; modul luminos este implicit. */
+(function(){
+  'use strict';
+  var key = 'nextstarfit.theme.v1';
+  var root = document.documentElement;
+  var initial = 'light';
+  try {
+    var saved = window.localStorage.getItem(key);
+    if(saved === 'dark' || saved === 'light') initial = saved;
+  } catch(e) { /* Navigarea funcționează și dacă stocarea este blocată. */ }
+  root.setAttribute('data-theme', initial);
+  function update(theme, save){
+    root.setAttribute('data-theme', theme);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if(meta) meta.setAttribute('content', theme === 'dark' ? '#0b1522' : '#ffffff');
+    var action = theme === 'dark' ? 'Activează tema luminoasă' : 'Activează tema întunecată';
+    document.querySelectorAll('[data-theme-toggle]').forEach(function(button){
+      button.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      button.setAttribute('title', action);
+      var state = button.querySelector('.theme-option-state');
+      if(state) state.textContent = theme === 'dark' ? 'Activă' : 'Inactivă';
+    });
+    if(save){
+      try { window.localStorage.setItem(key, theme); } catch(e) {}
+    }
+  }
+  update(initial, false);
+  document.addEventListener('DOMContentLoaded', function(){
+    update(root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light', false);
+    document.querySelectorAll('[data-theme-toggle]').forEach(function(button){
+      button.addEventListener('click', function(){
+        update(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', true);
+      });
+    });
+  });
+  window.addEventListener('storage', function(event){
+    if(event.key !== key && event.key !== null) return;
+    try { if(event.storageArea && event.storageArea !== window.localStorage) return; } catch(e) { return; }
+    update(event.key === key && event.newValue === 'dark' ? 'dark' : 'light', false);
+  });
+})();
+</script>
 <title>NEXTSTARFIT - Stronger Together | Fitness Center București</title>
 <meta name="description" content="NEXTSTARFIT Fitness Center - Stronger Together. Antrenamente moderne, planuri nutriționale, clase de grup. Nutriționist: Țecu Antonio. Strada Feroviarilor 37, 012206 București.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -73,7 +117,7 @@ svg{flex-shrink:0}
 .promo-count .cd small{display:block;font-size:9px;font-weight:700;letter-spacing:.1em;opacity:.85}
 .promo-btn{background:#0A0E14;color:#fff;border:0;border-radius:100px;padding:9px 18px;font-weight:800;font-size:13px;cursor:pointer;transition:.2s;font-family:var(--font-head);font-style:italic}
 .promo-btn:hover{background:#fff;color:#0A84E8;transform:translateY(-1px)}
-header{position:sticky;top:0;z-index:1000;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid transparent;transition:all .3s}
+header{position:sticky;top:0;z-index:1000;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid transparent;transition:background .3s,border-color .3s,box-shadow .3s}
 header.scrolled{background:rgba(255,255,255,.97);border-bottom-color:var(--border-light);box-shadow:0 6px 24px rgba(58,70,86,.06)}
 .nav-inner{max-width:1200px;margin:0 auto;padding:0 22px;height:80px;display:flex;align-items:center;justify-content:space-between;gap:20px}
 .logo{display:flex;align-items:center;gap:11px}
@@ -724,7 +768,7 @@ footer a,footer p,footer address,footer li{font-weight:400}
   .mobile-menu{display:block!important}
 }
 @media(prefers-reduced-motion:reduce){
-*{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.15s!important}
+*{animation-duration:.001ms!important;animation-iteration-count:1!important;transition:none!important}
 .strip{overflow-x:auto;overscroll-behavior-x:contain}
 .strip-marquee{animation:none!important;transform:none!important}
 .strip-group[aria-hidden="true"]{display:none}
@@ -776,6 +820,112 @@ footer a,footer p,footer address,footer li{font-weight:400}
   .space-body{padding:18px}
 }
 @media(prefers-reduced-motion:reduce){.space-card,.space-photo img{transition:none}.space-card:hover{transform:none}.space-card:hover .space-photo img{transform:none}}
+/* Comutatorul de temă - accesibil și disponibil și pe ecrane mici. */
+:root{color-scheme:light}
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:44px;padding:0;border:1px solid var(--border);border-radius:13px;background:var(--bg-light);color:#36526d;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.theme-toggle:hover{background:var(--blue-light);border-color:#9ed0ff;color:#096dbe}
+.theme-toggle:focus-visible{outline:3px solid #087bd7;outline-offset:3px}
+.theme-sun{display:none}
+.theme-toggle-menu{display:none}
+[data-theme="dark"] .theme-moon{display:none}
+[data-theme="dark"] .theme-sun{display:block}
+@media(max-width:359px) and (min-width:320px){
+  .nav-inner{padding-left:10px;padding-right:10px;gap:6px}
+  .nav-inner .logo{gap:6px}
+  .nav-inner .logo-mark{width:42px;height:42px}
+  .nav-inner .logo-name{font-size:15px}
+  .nav-inner .logo-tag{font-size:6px;letter-spacing:.14em;gap:4px}
+  .nav-inner .logo-tag .lt-line{width:12px;flex:0 0 12px}
+}
+@media(max-width:319px){
+  .theme-toggle-header{display:none}
+  .theme-toggle-menu{display:flex;width:100%;min-height:44px;height:auto;gap:10px;justify-content:flex-start;flex:none;margin-bottom:8px;padding:10px 12px;text-align:left;font-size:13px;font-weight:700;line-height:1.3}
+  .theme-option-text{min-width:0;overflow-wrap:anywhere}
+  .theme-option-state{display:block;margin-top:2px;font-size:11px;font-weight:600;opacity:.8}
+  .contact-grid,.info-stack{grid-template-columns:minmax(0,1fr)}
+  .exp-badge{max-width:calc(100vw - 24px);padding:10px 12px;gap:8px}
+}
+/* Tema întunecată păstrează albastrul NEXTSTARFIT, pe suprafețe lizibile. */
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0b1522; --bg-light:#101d2c; --surface:#172636; --surface-raised:#1b2d40;
+  --dark:#edf4fc; --body:#c8d5e4; --muted:#aabbd0;
+  --border:#30465d; --border-light:#263d52;
+  --blue-light:#173957; --blue-soft:#142d45; --green:#87d9a1;
+  --theme-text-accent:#80caff;
+  --shadow:0 10px 30px rgba(0,0,0,.2); --shadow-lg:0 20px 50px rgba(0,0,0,.3);
+}
+[data-theme="dark"] header{background:rgba(11,21,34,.94)}
+[data-theme="dark"] header.scrolled{background:rgba(11,21,34,.98);box-shadow:0 6px 24px rgba(0,0,0,.24)}
+[data-theme="dark"] header .logo-name{--wordmark-ink:#e5edf7}
+[data-theme="dark"] .logo-tag{color:#aabbd0}
+[data-theme="dark"] .theme-toggle{background:#1b3044;color:#d6edff;border-color:#415d76}
+[data-theme="dark"] .theme-toggle:hover{background:#28465e;color:#fff;border-color:#80caff}
+[data-theme="dark"] .mobile-menu{background:#132435}
+[data-theme="dark"] .strip{background:#101d2c}
+[data-theme="dark"] .strip-marquee span{color:#aabbd0}
+[data-theme="dark"] .section-menu{background:linear-gradient(180deg,#0b1522 0%,#11253a 45%,#0b1522 100%)}
+[data-theme="dark"] :is(.value-card,.ben-card,.serv-card,.space-card,.price-card,.coach-card,.calc-box,.testi-card,.faq-item,.info-card,.form-card,.menu-dl,.ms-chip,.macro-pill,.plan-toggle,.mail-pop,.modal,.map-pin,.t-btn,.btn-secondary,.hero-right-badge,.float-dark,.serv-tag){background:var(--surface)}
+[data-theme="dark"] .coach-role span:not(.stars){background:var(--surface);color:var(--dark)}
+[data-theme="dark"] .price-card.featured{background:linear-gradient(180deg,#1b2d40,#15283a)}
+[data-theme="dark"] .contact-highlight{background:linear-gradient(180deg,#1b3044,#172636)}
+[data-theme="dark"] .exp-badge{background:#18364e;color:#fff;border-color:#3b607d}
+[data-theme="dark"] .btn-dark{background:#1d4e78;color:#fff}
+[data-theme="dark"] .btn-dark:hover{background:#276894}
+[data-theme="dark"] .btn-secondary{color:var(--dark)}
+[data-theme="dark"] .btn-secondary:hover{background:#213d55;color:var(--theme-text-accent)}
+[data-theme="dark"] .field :is(input,select,textarea){background:#101f2d;color:var(--dark);border-color:#3b5268}
+[data-theme="dark"] .field :is(input,textarea)::placeholder{color:#9aadc1;opacity:1}
+[data-theme="dark"] .calc-grid .field select:disabled{background:#1b2c3a;color:#8ea1b4}
+[data-theme="dark"] .calc-feedback{background:#3b2e1c;color:#f5d9a6;border-color:#80643b}
+[data-theme="dark"] .calc-result .cr-item b,[data-theme="dark"] .result-badge.blue{color:var(--theme-text-accent)}
+[data-theme="dark"] .save-badge,[data-theme="dark"] .plan-tag,[data-theme="dark"] .result-badge:not(.blue){background:#173a2b;color:#9ce2b0}
+[data-theme="dark"] .plan-opt.active .plan-tag{background:rgba(255,255,255,.22);color:#fff}
+[data-theme="dark"] .off-badge{background:#492833;color:#ffb6bf}
+[data-theme="dark"] .price-features li.muted .check{background:#293c4c!important;color:#a3b3c3!important}
+[data-theme="dark"] .spaces-anchors a{color:var(--theme-text-accent);background:#183650;border-color:#315b7b}
+[data-theme="dark"] .spaces-anchors a:hover{color:#fff;background:#264a65;border-color:#80caff}
+[data-theme="dark"] .space-kicker,[data-theme="dark"] .space-cta{color:var(--theme-text-accent)}
+[data-theme="dark"] .space-cta:hover{color:#c6e7ff}
+[data-theme="dark"] .space-body p{color:var(--muted)}
+[data-theme="dark"] .space-photo{background:#1d3142}
+[data-theme="dark"] .form-msg.error{background:#4a2529;color:#ffd0d0;border-color:#8e494c}
+[data-theme="dark"] .form-msg.success{background:#183b2c;color:#b1edc2;border-color:#387351}
+[data-theme="dark"] .field-hint.error{color:#ffadb3}
+[data-theme="dark"] .map-wrap{background:#14283a}
+[data-theme="dark"] .map-consent{background:linear-gradient(145deg,#17344d,#142638);color:var(--dark)}
+[data-theme="dark"] .map-consent-icon{background:#274962;color:#a1d7ff}
+[data-theme="dark"] .map-consent p{color:var(--muted)}
+[data-theme="dark"] .map-consent a{color:var(--theme-text-accent)}
+[data-theme="dark"] .modal-close{background:var(--surface-raised);color:var(--muted)}
+[data-theme="dark"] .modal-close:hover{background:#2b465d;color:#fff}
+[data-theme="dark"] .time-slot:not(.selected){background:var(--surface-raised);color:var(--dark)}
+[data-theme="dark"] .time-slot:not(.selected):hover{color:var(--theme-text-accent);border-color:var(--theme-text-accent)}
+[data-theme="dark"] .t-btn:disabled{background:var(--surface);color:var(--dark)}
+[data-theme="dark"] .t-btn:not(:disabled):hover{background:#0878d4;color:#fff}
+[data-theme="dark"] .t-dot{background:#526a7e}
+[data-theme="dark"] .t-dot.active{background:var(--blue)}
+[data-theme="dark"] .cookie-dialog{background:#172636;color:var(--body);border-color:var(--border)}
+[data-theme="dark"] .cookie-icon{background:var(--blue-soft);color:var(--theme-text-accent)}
+[data-theme="dark"] .cookie-eyebrow,[data-theme="dark"] .cookie-always,[data-theme="dark"] .cookie-providers a,[data-theme="dark"] .cookie-settings-toggle{color:var(--theme-text-accent)}
+[data-theme="dark"] .cookie-intro,[data-theme="dark"] .cookie-reminder,[data-theme="dark"] .cookie-preference small,[data-theme="dark"] .cookie-providers{color:var(--muted)}
+[data-theme="dark"] .cookie-preference strong{color:var(--dark)}
+[data-theme="dark"] .cookie-close{background:#21384d;border-color:#496079;color:#e5edf7}
+[data-theme="dark"] .cookie-details{background:#102031;border-color:var(--border)}
+[data-theme="dark"] .cookie-preference + .cookie-preference{border-color:var(--border)}
+[data-theme="dark"] .cookie-action,[data-theme="dark"] .cookie-save{background:#173d5b;color:#c5e7ff;border-color:#5ca7de}
+[data-theme="dark"] .cookie-action:hover,[data-theme="dark"] .cookie-save:hover{background:#285777}
+[data-theme="dark"] :is(.label,em.accent,.serv-link,.value-icon,.ben-ic,.check,.mpi,.tier-badge,.faq-q .plus,.exp-badge b small){color:var(--theme-text-accent)}
+[data-theme="dark"] .promo-badge{color:#0869b8}
+[data-theme="dark"] .btn-primary,[data-theme="dark"] .btn-join,[data-theme="dark"] .serv-icon,
+[data-theme="dark"] .hero-right-badge .play,[data-theme="dark"] .hero-promo .off,[data-theme="dark"] .hero-code button,
+[data-theme="dark"] .cta-off,[data-theme="dark"] .plan-opt.active,[data-theme="dark"] .rec-badge,
+[data-theme="dark"] .sched-pill.active,[data-theme="dark"] .sched-pill:hover,[data-theme="dark"] .sched-row button:hover,
+[data-theme="dark"] .time-slot.selected,[data-theme="dark"] .faq-item.open .faq-q .plus,
+[data-theme="dark"] .map-pin .ic,[data-theme="dark"] .news-form button,[data-theme="dark"] #toTop,[data-theme="dark"] #mailFloat{background:#0878d4;color:#fff}
+[data-theme="dark"] .btn-primary:hover,[data-theme="dark"] .news-form button:hover,[data-theme="dark"] #toTop:hover,[data-theme="dark"] #mailFloat:hover{background:#0869b8}
+[data-theme="dark"] .btn-join:hover,[data-theme="dark"] .hero-code button:hover{background:#fff;color:#0a67af}
+
 </style>
 </head>
 <body>
@@ -824,10 +974,19 @@ footer a,footer p,footer address,footer li{font-weight:400}
     <a href="#abonamente" class="btn btn-primary btn-sm nav-cta">JOIN NOW
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
     </a>
+    <button class="theme-toggle theme-toggle-header" type="button" data-theme-toggle aria-label="Temă întunecată" aria-pressed="false" title="Activează tema întunecată">
+      <svg class="theme-moon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.7A8.8 8.8 0 0 1 9.3 3.5 9 9 0 1 0 20.5 14.7Z"/></svg>
+      <svg class="theme-sun" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M19.07 4.93l-1.42 1.42m-11.3 11.3-1.42 1.42"/></svg>
+    </button>
     <button class="burger" id="burger" aria-label="Deschide meniul" aria-expanded="false" aria-controls="mobileMenu"><span></span><span></span><span></span></button>
   </div>
 </header>
 <div class="mobile-menu" id="mobileMenu">
+  <button class="theme-toggle theme-toggle-menu" type="button" data-theme-toggle aria-label="Temă întunecată" aria-pressed="false" title="Activează tema întunecată">
+    <svg class="theme-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.7A8.8 8.8 0 0 1 9.3 3.5 9 9 0 1 0 20.5 14.7Z"/></svg>
+    <svg class="theme-sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M19.07 4.93l-1.42 1.42m-11.3 11.3-1.42 1.42"/></svg>
+    <span class="theme-option-text">Temă întunecată <small class="theme-option-state" aria-hidden="true">Inactivă</small></span>
+  </button>
   <a class="mlink" href="#despre">Despre <span>→</span></a>
   <a class="mlink" href="#servicii">Servicii <span>→</span></a>
   <a class="mlink" href="#spatii">Spații și activități <span>→</span></a>
@@ -1039,7 +1198,7 @@ footer a,footer p,footer address,footer li{font-weight:400}
               <span class="space-kicker">ECHILIBRU &amp; TONUS</span>
               <h4 id="space-title-pilates">Sală de Pilates</h4>
               <p>Mișcări controlate pentru mobilitate, postură și tonus.</p>
-              <a class="space-cta" href="/cdn-cgi/l/email-protection#a0cec5d8d4d3d4c1d2c6c9d4868396949bc7cdc1c9cc8ec3cfcd9fd3d5c2cac5c3d49de4c5d4c1ccc9c9859290c4c5d3d0d2c5859290f0c9ccc1d4c5d38592908d859290eee5f8f4f3f4e1f2e6e9f4" aria-label="Solicită detalii pe email despre Pilates">Solicită detalii <span aria-hidden="true">↗</span></a>
+              <a class="space-cta" href="/cdn-cgi/l/email-protection#e688839e9295928794808f92c0c5d0d2dd818b878f8ac885898bd99593848c838592dba28392878a8f8fc3d4d6828395969483c3d4d6b68f8a87928395c3d4d6cbc3d4d6a8a3beb2b5b2a7b4a0afb2" aria-label="Solicită detalii pe email despre Pilates">Solicită detalii <span aria-hidden="true">↗</span></a>
             </div>
           </article>
           <article class="space-card" id="spatiu-yoga" aria-labelledby="space-title-yoga">
@@ -1048,7 +1207,7 @@ footer a,footer p,footer address,footer li{font-weight:400}
               <span class="space-kicker">RESPIRAȚIE &amp; FLEXIBILITATE</span>
               <h4 id="space-title-yoga">Sală de Yoga</h4>
               <p>Un moment pentru respirație, echilibru și flexibilitate.</p>
-              <a class="space-cta" href="/cdn-cgi/l/email-protection#bcd2d9c4c8cfc8ddcedad5c89a9f8a8887dbd1ddd5d092dfd3d183cfc9ded6d9dfc881f8d9c8ddd0d5d5998e8cd8d9cfccced9998e8ce5d3dbdd998e8c91998e8cf2f9e4e8efe8fdeefaf5e8" aria-label="Solicită detalii pe email despre Yoga">Solicită detalii <span aria-hidden="true">↗</span></a>
+              <a class="space-cta" href="/cdn-cgi/l/email-protection#9af4ffe2eee9eefbe8fcf3eebcb9acaea1fdf7fbf3f6b4f9f5f7a5e9eff8f0fff9eea7deffeefbf6f3f3bfa8aafeffe9eae8ffbfa8aac3f5fdfbbfa8aab7bfa8aad4dfc2cec9cedbc8dcd3ce" aria-label="Solicită detalii pe email despre Yoga">Solicită detalii <span aria-hidden="true">↗</span></a>
             </div>
           </article>
           <article class="space-card" id="spatiu-aerobic" aria-labelledby="space-title-aerobic">
@@ -1057,7 +1216,7 @@ footer a,footer p,footer address,footer li{font-weight:400}
               <span class="space-kicker">ENERGIE &amp; MIȘCARE</span>
               <h4 id="space-title-aerobic">Sală de aerobic</h4>
               <p>Mișcare în ritm alert, energie și antrenament de grup.</p>
-              <a class="space-cta" href="/cdn-cgi/l/email-protection#91fff4e9e5e2e5f0e3f7f8e5b7b2a7a5aaf6fcf0f8fdbff2fefcaee2e4f3fbf4f2e5acd5f4e5f0fdf8f8b4a3a1f5f4e2e1e3f4b4a3a1d0f4e3fef3f8f2b4a3a1bcb4a3a1dfd4c9c5c2c5d0c3d7d8c5" aria-label="Solicită detalii pe email despre Aerobic">Solicită detalii <span aria-hidden="true">↗</span></a>
+              <a class="space-cta" href="/cdn-cgi/l/email-protection#a1cfc4d9d5d2d5c0d3c7c8d5878297959ac6ccc0c8cd8fc2cecc9ed2d4c3cbc4c2d59ce5c4d5c0cdc8c8849391c5c4d2d1d3c4849391e0c4d3cec3c8c28493918c849391efe4f9f5f2f5e0f3e7e8f5" aria-label="Solicită detalii pe email despre Aerobic">Solicită detalii <span aria-hidden="true">↗</span></a>
             </div>
           </article>
           <article class="space-card" id="spatiu-forta" aria-labelledby="space-title-forta">
@@ -1066,7 +1225,7 @@ footer a,footer p,footer address,footer li{font-weight:400}
               <span class="space-kicker">FORȚĂ &amp; ANTRENAMENT</span>
               <h4 id="space-title-forta">Sală de forță</h4>
               <p>Greutăți și aparate pentru un antrenament adaptat ție.</p>
-              <a class="space-cta" href="/cdn-cgi/l/email-protection#a5cbc0ddd1d6d1c4d7c3ccd1838693919ec2c8c4ccc98bc6cac89ad6d0c7cfc0c6d198e1c0d1c4c9cccc809795c1c0d6d5d7c0809795f6c4c980e691809d96809795c1c0809795c3cad780e69d809ce780e691809d9680979588809795ebe0fdf1f6f1e4f7e3ecf1" aria-label="Solicită detalii pe email despre Sală de forță">Solicită detalii <span aria-hidden="true">↗</span></a>
+              <a class="space-cta" href="/cdn-cgi/l/email-protection#3b555e434f484f5a495d524f1d180d0f005c565a52571558545604484e59515e584f067f5e4f5a5752521e090b5f5e484b495e1e090b685a571e780f1e03081e090b5f5e1e090b5d54491e78031e02791e780f1e03081e090b161e090b757e636f686f7a697d726f" aria-label="Solicită detalii pe email despre Sală de forță">Solicită detalii <span aria-hidden="true">↗</span></a>
             </div>
           </article>
           <article class="space-card" id="spatiu-sauna" aria-labelledby="space-title-sauna">
@@ -1075,7 +1234,7 @@ footer a,footer p,footer address,footer li{font-weight:400}
               <span class="space-kicker">RELAXARE</span>
               <h4 id="space-title-sauna">Saună</h4>
               <p>Un spațiu de relaxare după o zi activă.</p>
-              <a class="space-cta" href="/cdn-cgi/l/email-protection#cfa1aab7bbbcbbaebda9a6bbe9ecf9fbf4a8a2aea6a3e1aca0a2f0bcbaada5aaacbbf28baabbaea3a6a6eafdffabaabcbfbdaaeafdff9caebaa1ea8cfbeaf7fceafdffe2eafdff818a979b9c9b8e9d89869b" aria-label="Solicită detalii pe email despre Saună">Solicită detalii <span aria-hidden="true">↗</span></a>
+              <a class="space-cta" href="/cdn-cgi/l/email-protection#b9d7dcc1cdcacdd8cbdfd0cd9f9a8f8d82ded4d8d0d597dad6d486caccdbd3dcdacd84fddccdd8d5d0d09c8b89dddccac9cbdc9c8b89ead8ccd79cfa8d9c818a9c8b89949c8b89f7fce1edeaedf8ebfff0ed" aria-label="Solicită detalii pe email despre Saună">Solicită detalii <span aria-hidden="true">↗</span></a>
             </div>
           </article>
           <article class="space-card" id="spatiu-masaj" aria-labelledby="space-title-masaj">
@@ -1084,7 +1243,7 @@ footer a,footer p,footer address,footer li{font-weight:400}
               <span class="space-kicker">STARE DE BINE</span>
               <h4 id="space-title-masaj">Masaj</h4>
               <p>Un moment de relaxare și îngrijire pentru corp.</p>
-              <a class="space-cta" href="/cdn-cgi/l/email-protection#f9979c818d8a8d988b9f908ddfdacfcdc29e94989095d79a9694c68a8c9b939c9a8dc4bd9c8d98959090dccbc99d9c8a898b9cdccbc9b4988a9893dccbc9d4dccbc9b7bca1adaaadb8abbfb0ad" aria-label="Solicită detalii pe email despre Masaj">Solicită detalii <span aria-hidden="true">↗</span></a>
+              <a class="space-cta" href="/cdn-cgi/l/email-protection#3f515a474b4c4b5e4d59564b191c090b0458525e5653115c5052004c4a5d555a5c4b027b5a4b5e5356561a0d0f5b5a4c4f4d5a1a0d0f725e4c5e551a0d0f121a0d0f717a676b6c6b7e6d79766b" aria-label="Solicită detalii pe email despre Masaj">Solicită detalii <span aria-hidden="true">↗</span></a>
             </div>
           </article>
           <article class="space-card" id="spatiu-inot" aria-labelledby="space-title-inot">
@@ -1093,7 +1252,7 @@ footer a,footer p,footer address,footer li{font-weight:400}
               <span class="space-kicker">MIȘCARE ÎN APĂ</span>
               <h4 id="space-title-inot">Înot</h4>
               <p>Mișcare în apă pentru o rutină activă și variată.</p>
-              <a class="space-cta" href="/cdn-cgi/l/email-protection#98f6fde0ecebecf9eafef1ecbebbaeaca3fff5f9f1f4b6fbf7f5a7ebedfaf2fdfbeca5dcfdecf9f4f1f1bdaaa8fcfdebe8eafdbdaaa8bddbabbda0ddf6f7ecbdaaa8b5bdaaa8d6ddc0cccbccd9caded1cc" aria-label="Solicită detalii pe email despre Înot">Solicită detalii <span aria-hidden="true">↗</span></a>
+              <a class="space-cta" href="/cdn-cgi/l/email-protection#c6a8a3beb2b5b2a7b4a0afb2e0e5f0f2fda1aba7afaae8a5a9abf9b5b3a4aca3a5b2fb82a3b2a7aaafafe3f4f6a2a3b5b6b4a3e3f4f6e385f5e3fe83a8a9b2e3f4f6ebe3f4f688839e9295928794808f92" aria-label="Solicită detalii pe email despre Înot">Solicită detalii <span aria-hidden="true">↗</span></a>
             </div>
           </article>
         </div>
@@ -1233,7 +1392,7 @@ footer a,footer p,footer address,footer li{font-weight:400}
           <button class="btn btn-dark btn-block" type="button" data-open-modal="PremiumElevi"><span class="btn-label">Alege Premium Elevi</span><span class="btn-price">600 lei / 1 lună</span></button>
         </div>
       </div>
-      <p style="text-align:center;margin-top:26px;font-size:13.5px;color:var(--muted)">Prețurile afișate sunt finale. Abonamentele de 3 luni și 6 luni au preț mai bun pe lună. Scrie-ne la <a href="/cdn-cgi/l/email-protection#99f7fce1edeaedf8ebfff0edbfbaafada2fef4f8f0f5b7faf6f4" style="color:var(--blue);font-weight:700">nextstarfit&#64;gmail.com</a> pentru activare rapidă.</p>
+      <p style="text-align:center;margin-top:26px;font-size:13.5px;color:var(--muted)">Prețurile afișate sunt finale. Abonamentele de 3 luni și 6 luni au preț mai bun pe lună. Scrie-ne la <a href="/cdn-cgi/l/email-protection#48262d303c3b3c293a2e213c6e6b7e7c732f25292124662b2725" style="color:var(--blue);font-weight:700">nextstarfit&#64;gmail.com</a> pentru activare rapidă.</p>
     </div>
   </section>
   <section class="section" id="nutritie">
@@ -1537,7 +1696,7 @@ footer a,footer p,footer address,footer li{font-weight:400}
           <button class="faq-q" type="button">Cum mă înscriu la un abonament?
             <span class="plus">+</span>
           </button>
-          <div class="faq-a"><p>Alegi abonamentul și durata dorită (1, 3 sau 6 luni) și completezi formularul de contact, scrii la <a href="/cdn-cgi/l/email-protection#036d667b7770776271656a772520353738646e626a6f2d606c6e" style="color:var(--blue);font-weight:700">nextstarfit&#64;gmail.com</a> sau vii direct la recepție. Îți confirmăm în maximum 24h și primești evaluarea corporală gratuit la prima vizită.</p></div>
+          <div class="faq-a"><p>Alegi abonamentul și durata dorită (1, 3 sau 6 luni) și completezi formularul de contact, scrii la <a href="/cdn-cgi/l/email-protection#e48a819c9097908596828d90c2c7d2d0df8389858d88ca878b89" style="color:var(--blue);font-weight:700">nextstarfit&#64;gmail.com</a> sau vii direct la recepție. Îți confirmăm în maximum 24h și primești evaluarea corporală gratuit la prima vizită.</p></div>
         </div>
         <div class="faq-item">
           <button class="faq-q" type="button">Ce include abonamentul Standard?
@@ -1555,7 +1714,7 @@ footer a,footer p,footer address,footer li{font-weight:400}
           <button class="faq-q" type="button">Pot veni la o vizită gratuită?
             <span class="plus">+</span>
           </button>
-          <div class="faq-a"><p>Da! Prima vizită + evaluarea corporală sunt gratuite. Completează formularul din popup sau scrie-ne la <a href="/cdn-cgi/l/email-protection#3d535845494e495c4f5b54491b1e0b09065a505c5451135e5250" style="color:var(--blue);font-weight:700">nextstarfit&#64;gmail.com</a>.</p></div>
+          <div class="faq-a"><p>Da! Prima vizită + evaluarea corporală sunt gratuite. Completează formularul din popup sau scrie-ne la <a href="/cdn-cgi/l/email-protection#4729223f3334332635212e33616471737c202a262e2b6924282a" style="color:var(--blue);font-weight:700">nextstarfit&#64;gmail.com</a>.</p></div>
         </div>
       </div>
     </div>
@@ -1573,13 +1732,13 @@ footer a,footer p,footer address,footer li{font-weight:400}
             <span class="ic">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg>
             </span>
-            <span><strong>Email - scrie-ne acum</strong><a class="big" href="/cdn-cgi/l/email-protection#325c574a4641465340545b461411040609555f535b5e1c515d5f">nextstarfit&#64;gmail.com</a><br><span>Toate solicitările online ajung direct pe emailul NEXTSTARFIT. Răspundem în maximum 24h.</span></span>
+            <span><strong>Email - scrie-ne acum</strong><a class="big" href="/cdn-cgi/l/email-protection#f698938e8285829784909f82d0d5c0c2cd919b979f9ad895999b">nextstarfit&#64;gmail.com</a><br><span>Toate solicitările online ajung direct pe emailul NEXTSTARFIT. Răspundem în maximum 24h.</span></span>
           </div>
           <div class="info-card contact-highlight">
             <span class="ic">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg>
             </span>
-            <span><strong>Nutriționist dedicat</strong><a class="big" href="/cdn-cgi/l/email-protection#f59b908d8186819487939c81d3d6c3c1ce9298949c99db969a98">Țecu Antonio</a><br><span>Nutriție sportivă • 8 ani experiență • planuri personalizate</span></span>
+            <span><strong>Nutriționist dedicat</strong><a class="big" href="/cdn-cgi/l/email-protection#6a040f121e191e0b180c031e4c495c5e510d070b030644090507">Țecu Antonio</a><br><span>Nutriție sportivă • 8 ani experiență • planuri personalizate</span></span>
           </div>
           <div class="info-card">
             <span class="ic">
@@ -1671,7 +1830,7 @@ footer a,footer p,footer address,footer li{font-weight:400}
         <p>Programează o vizită gratuită, iar solicitarea va fi trimisă direct către NEXTSTARFIT.</p>
         <div class="cta-actions">
           <button class="btn btn-primary" type="button" data-open-modal="vizita">Programează o vizită gratuită</button>
-          <a href="/cdn-cgi/l/email-protection#7c121904080f081d0e1a15085a5f4a48471b111d1510521f1311" class="btn btn-secondary">Scrie-ne pe email</a>
+          <a href="/cdn-cgi/l/email-protection#5739322f2324233625313e23717461636c303a363e3b7934383a" class="btn btn-secondary">Scrie-ne pe email</a>
         </div>
       </div>
     </div>
@@ -1707,7 +1866,7 @@ footer a,footer p,footer address,footer li{font-weight:400}
         <li><a href="#servicii">Program clase</a></li>
         <li><a href="#testimoniale">Testimoniale</a></li>
         <li><a href="#contact">Contact &amp; Vizită</a></li>
-        <li><a href="/cdn-cgi/l/email-protection#8fe1eaf7fbfcfbeefde9e6fba9acb9bbb4e8e2eee6e3a1ece0e2">nextstarfit&#64;gmail.com</a></li>
+        <li><a href="/cdn-cgi/l/email-protection#dfb1baa7abacabbeadb9b6abf9fce9ebe4b8b2beb6b3f1bcb0b2">nextstarfit&#64;gmail.com</a></li>
       </ul>
     </div>
     <div class="footer-col">
@@ -1732,7 +1891,7 @@ footer a,footer p,footer address,footer li{font-weight:400}
 <button id="toTop" aria-label="Înapoi sus">↑</button>
 <div class="mail-fab" id="mailFab">
   <div class="mail-pop" id="mailPop" role="menu" aria-label="Opțiuni de contact" aria-hidden="true">
-    <a class="mail-pop-item" role="menuitem" href="/cdn-cgi/l/email-protection#cfa1aab7bbbcbbaebda9a6bbe9ecf9fbf4a8a2aea6a3e1aca0a2f0bcbaada5aaacbbf2e9ecfdfff9f4a1bbbdaaadaebdaaeafdff818a979b9c9b8e9d89869be9ada0abb6f29caea3babbeafd8ceafdffaeea8cf7eaf6f6eafdffb9bdaaaeeafdffa2aea6eafdffa2baa3bbaaeafdffabaabbaea3a6a6eafdffabaabcbfbdaaeafdffaeada0a1aea2aaa1bbaae1">
+    <a class="mail-pop-item" role="menuitem" href="/cdn-cgi/l/email-protection#244a415c5057504556424d50020712101f4349454d480a474b491b5751464e4147501902071614121f4a505641464556410116146a617c7077706576626d7002464b405d1977454851500116670116144501671c011d1d0116145256414501161449454d011614495148504101161440415045484d4d01161440415754564101161445464b4a4549414a50410a">
       <span class="mpi"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg></span>
       <span><strong>Trimite email</strong><small>nextstarfit&#64;gmail.com</small></span>
     </a>
@@ -1826,7 +1985,7 @@ footer a,footer p,footer address,footer li{font-weight:400}
   <button class="cookie-settings-toggle" id="cookieCustomize" type="button" aria-expanded="false" aria-controls="cookieDetails">Personalizează preferințele</button>
   <div class="cookie-details" id="cookieDetails" hidden>
     <div class="cookie-preference">
-      <span><strong>Stocare necesară</strong><small>Reține alegerea pe acest dispozitiv timp de 180 de zile.</small></span>
+      <span><strong>Stocare necesară</strong><small>Preferințele pentru cookie-uri se păstrează 180 de zile, iar tema aleasă până când ștergi datele site-ului din browser.</small></span>
       <span class="cookie-always">Activă</span>
     </div>
     <label class="cookie-preference" for="cookieMaps">
@@ -4037,5 +4196,5 @@ document.addEventListener('DOMContentLoaded', function(){
   window.__menuPdfUrl = url;
 })();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a586070fe94ae4b8',t:'MTc5NDMyMzg4Mw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a586070fe94ae4b8',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a65de4bdda95e453',t:'MTc5NjU4NzQwMQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a65de4bdda95e453',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
